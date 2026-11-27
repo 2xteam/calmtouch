@@ -27,10 +27,18 @@ function safePath(next: string): string {
   return next.startsWith("/") && !next.startsWith("//") ? next : "/home";
 }
 
+/** 포털 주소 — local-<앱>.myjane.co.kr 로 열었으면 로컬 포털(local-www) */
+function portalOrigin(): string {
+  if (typeof window !== "undefined" && /^local-[a-z0-9-]+\.myjane\.co\.kr$/.test(window.location.hostname)) {
+    return "https://local-www.myjane.co.kr";
+  }
+  return PORTAL_ORIGIN;
+}
+
 export function loginUrl(next = "/home"): string {
-  return `${PORTAL_ORIGIN}/login?from=${APP_KEY}&next=${encodeURIComponent(safePath(next))}`;
+  return `${portalOrigin()}/login?from=${APP_KEY}&next=${encodeURIComponent(safePath(next))}`;
 }
 
 export function signupUrl(next = "/home"): string {
-  return `${PORTAL_ORIGIN}/signup?from=${APP_KEY}&next=${encodeURIComponent(safePath(next))}`;
+  return `${portalOrigin()}/signup?from=${APP_KEY}&next=${encodeURIComponent(safePath(next))}`;
 }
